@@ -70,7 +70,7 @@ predicting zero once a week — a free 14% of observations scored perfectly. The
 | Seasonal naive | 20,341 | 28,514 | 0.5549 | 1.000 |
 | Naive | 21,464 | 29,967 | 0.5855 | 1.055 |
 
-LightGBM cuts error 31% below the free forecast. Notably **Ridge also beats seasonal naive**
+LightGBM cuts error 31% below the free forecast (WAPE 0.3849 against seasonal naive's 0.5549). Notably **Ridge also beats seasonal naive**
 (MASE 0.772) — most of the gain comes from the feature construction, not from gradient boosting.
 
 ## Where the error lives
