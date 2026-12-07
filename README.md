@@ -47,6 +47,34 @@ The business does not trade on Saturdays. Leaving them in would let every model 
 predicting zero once a week — a free 14% of observations scored perfectly. They are removed, giving
 **634 trading days**.
 
+#### The one Saturday that did trade
+
+**2009-12-05** is the single exception: 402 line items, 32 invoices, zero cancellations,
+£9,803 revenue. It is a genuine trading day, not a data-quality artefact — almost certainly a
+one-off Saturday opening in the first week of the series, never repeated across the following
+104 Saturdays.
+
+It is still excluded, for a reason specific to this feature set rather than convenience:
+
+1. **The lags are positional trading-day lags.** With Saturdays absent the week is a regular
+   six-trading-day cycle, so `lag_6` means "same weekday last week". A single irregular Saturday
+   desynchronises that correspondence for every subsequent row.
+2. **It cannot bias the evaluation.** The first forecast origin is 2010-10-07; 2009-12-05 is ten
+   months earlier, so it can only ever appear in training data.
+3. **Including it measurably hurts**, consistent with (1) rather than with discarding signal:
+
+   | Series | Origins | WAPE | MASE |
+   |---|---|---|---|
+   | Saturdays excluded (published) | 367 | **0.3849** | **0.694** |
+   | 2009-12-05 included | 368 | 0.4086 | 0.738 |
+
+   The +0.024 WAPE penalty is about the same size as the entire contribution of feature
+   engineering, which is what a broken lag alignment would predict.
+
+So: a valid observation, excluded as a deliberate modelling assumption about calendar regularity,
+documented rather than silently dropped. A model using date-keyed rather than positional lags
+would not need this exclusion.
+
 ## Features
 
 26 features, all computed from information available strictly before the forecast day:
