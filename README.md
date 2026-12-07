@@ -70,8 +70,37 @@ predicting zero once a week — a free 14% of observations scored perfectly. The
 | Seasonal naive | 20,341 | 28,514 | 0.5549 | 1.000 |
 | Naive | 21,464 | 29,967 | 0.5855 | 1.055 |
 
-LightGBM cuts error 31% below the free forecast (WAPE 0.3849 against seasonal naive's 0.5549). Notably **Ridge also beats seasonal naive**
-(MASE 0.772) — most of the gain comes from the feature construction, not from gradient boosting.
+LightGBM cuts error 31% below the free forecast (WAPE 0.3849 against seasonal naive's 0.5549).
+
+## Where does the gain actually come from? (ablation)
+
+The obvious reading — Ridge also beats seasonal naive, so the features must be doing the work —
+turns out to be wrong. Running the arms separately (`feature_ablation.py`, same 367 origins):
+
+| Arm | WAPE | MASE |
+|---|---|---|
+| Seasonal naive | 0.5549 | 1.000 |
+| Ridge, lag-1 + weekday only | 0.4519 | 0.815 |
+| Ridge, lags only | 0.4767 | 0.859 |
+| Ridge, full features | 0.4286 | 0.772 |
+| LightGBM, lag-1 + weekday only | 0.4281 | 0.772 |
+| **LightGBM, full features** | **0.3849** | **0.694** |
+
+Decomposing the total 0.1699 WAPE improvement over seasonal naive:
+
+| Source | Contribution |
+|---|---|
+| Using any model at all (one lag + weekday, linear) | **61%** |
+| Nonlinearity (Ridge → LightGBM, same features) | **26%** |
+| Engineered features (within Ridge) | **14%** |
+
+**This reversed my initial reading.** The nonlinear model contributes roughly twice what the
+feature engineering does, and the single largest step is simply moving from a seasonal-naive rule
+to any fitted model on one lag and a weekday indicator. Engineered lags and rolling statistics
+help, but they are the smallest of the three effects.
+
+Worth stating plainly because the opposite is the more flattering story, and it is the one I would
+have written without running the ablation.
 
 ## Where the error lives
 
